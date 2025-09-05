@@ -13,6 +13,7 @@ Other commands:
 - Type "!!load <filename>" to load a conversation history from a json file.
 """
 import argparse
+import time
 import os
 import re
 import sys
@@ -158,6 +159,8 @@ def main(args):
                 input_ids = tokenizer.encode(prompt, return_tensors="pt").to(
                     model.base_model.device
                 )
+                start_time = time.time()
+                
                 outputs = chatio.stream_output(
                     model.medusa_generate(
                         input_ids,
@@ -165,6 +168,17 @@ def main(args):
                         max_steps=args.max_steps,
                     )
                 )
+
+                end_time = time.time()
+                
+                duration = end_time - start_time
+                num_generated_tokens = len(tokenizer.encode(outputs))
+                tokens_per_sec = num_generated_tokens / duration
+
+                print("\n\n--- Medusa Test Results ---")
+                print(f"Generated {num_generated_tokens} tokens in {duration:.2f} seconds.")
+                print(f"Speed: {tokens_per_sec:.2f} tokens/second")
+
                 conv.update_last_message(outputs.strip())
 
             except KeyboardInterrupt:
